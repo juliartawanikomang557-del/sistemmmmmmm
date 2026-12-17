@@ -1,0 +1,2083 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Lab Maya Interaktif: Sejarah, Lambang, dan Gerakan Palang Merah &amp; Bulan Sabit Merah</title>
+  <style>
+    /* Reset & Variabel Warna Tema */
+    :root {
+      --red: #dc2626;
+      --red-dark: #b91c1c;
+      --red-light: #fef2f2;
+      --red-border: #fecaca;
+      --white: #ffffff;
+      --bg: #f1f5f9;
+      --navy: #1e3a8a;
+      --navy-dark: #172554;
+      --navy-muted: #475569;
+      --gold: #f59e0b;
+      --gold-light: #fffbeb;
+      --green: #16a34a;
+      --green-light: #f0fdf4;
+      --blue: #2563eb;
+      --blue-light: #eff6ff;
+      --shadow: 0 10px 25px -5px rgba(30, 58, 138, 0.12), 0 8px 10px -6px rgba(30, 58, 138, 0.08);
+      --radius: 18px;
+      --radius-sm: 12px;
+    }
+
+    /* ==================== TAB 3: SIMULASI MENJODOHKAN ==================== */
+    .match-board {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: clamp(10px, 2vw, 24px);
+      align-items: center;
+      padding: 8px 0;
+    }
+
+    .match-column {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      height: 100%;
+      justify-content: center;
+    }
+
+    .match-col-title {
+      text-align: center;
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--navy);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 2px;
+    }
+
+    .match-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: clamp(7px, 1.2vh, 11px) 12px;
+      border-radius: 12px;
+      border: 2.5px solid #cbd5e1;
+      background: var(--white);
+      color: #1e293b;
+      font-size: clamp(11px, 1.35vw, 13.5px);
+      font-weight: 800;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.16s ease;
+      box-shadow: 0 2px 5px rgba(15, 23, 42, 0.04);
+    }
+
+    .match-item:hover:not(.matched) {
+      border-color: var(--navy);
+      background: var(--blue-light);
+      transform: translateY(-1px);
+    }
+
+    .match-item.selected {
+      border-color: var(--gold);
+      background: var(--gold-light);
+      color: #92400e;
+      transform: scale(1.02);
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.25);
+    }
+
+    .match-item.matched {
+      cursor: default;
+      color: #0f172a;
+    }
+
+    .match-item.wrong {
+      border-color: var(--red);
+      background: var(--red-light);
+      color: #991b1b;
+      animation: shake 0.3s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+
+    .pair-badge {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 900;
+      color: var(--white);
+      flex-shrink: 0;
+      background: #cbd5e1;
+    }
+
+    /* ==================== TAB 4: LKPD (10 PG + SVG) ==================== */
+    .lkpd-layout {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1.45fr 0.75fr;
+      gap: clamp(10px, 1.8vw, 20px);
+      align-items: center;
+      padding: 6px 0;
+    }
+
+    .lkpd-left {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 0;
+    }
+
+    .lkpd-visual-box {
+      height: 100%;
+      max-height: 255px;
+      background: #f8fafc;
+      border: 2.5px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 6px;
+    }
+
+    .lkpd-visual-caption {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--navy);
+      background: var(--blue-light);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .lkpd-explain {
+      display: none;
+      font-size: clamp(11px, 1.25vw, 13px);
+      font-weight: 700;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--blue-light);
+      color: var(--navy);
+      border-left: 4px solid var(--navy);
+    }
+
+    .lkpd-explain.show {
+      display: block;
+    }
+
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--navy);
+      user-select: none;
+    }
+
+    /* Utilitas Layout Full-Screen 16:9 */
+    .app-shell {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      background: radial-gradient(circle at top right, #fee2e2 0%, #f8fafc 45%, #eff6ff 100%);
+    }
+
+    /* ==================== SPLASH SCREEN ==================== */
+    #splash-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+      background: linear-gradient(135deg, #b91c1c 0%, #dc2626 52%, #ef4444 100%);
+      color: var(--white);
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+
+    #splash-screen.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(1.04);
+    }
+
+    .splash-card {
+      width: 100%;
+      max-width: 760px;
+      background: rgba(255, 255, 255, 0.96);
+      color: var(--navy);
+      border-radius: 28px;
+      padding: clamp(20px, 4vw, 40px);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      border: 4px solid var(--white);
+    }
+
+    .emblem-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(14px, 3vw, 28px);
+    }
+
+    .emblem-badge {
+      width: clamp(64px, 11vw, 88px);
+      height: clamp(64px, 11vw, 88px);
+      background: var(--white);
+      border: 3px solid var(--red-border);
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 18px rgba(220, 38, 38, 0.14);
+      animation: floatY 3s ease-in-out infinite;
+    }
+
+    .emblem-badge:nth-child(2) { animation-delay: 0.4s; }
+    .emblem-badge:nth-child(3) { animation-delay: 0.8s; }
+
+    @keyframes floatY {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+
+    .splash-tag {
+      display: inline-block;
+      background: var(--red-light);
+      color: var(--red);
+      border: 1.5px solid var(--red-border);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: clamp(11px, 1.8vw, 13px);
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .splash-title {
+      font-size: clamp(20px, 3.6vw, 32px);
+      font-weight: 900;
+      line-height: 1.2;
+      color: var(--navy);
+    }
+
+    .splash-title span {
+      color: var(--red);
+    }
+
+    .splash-subtitle {
+      font-size: clamp(12px, 1.9vw, 15px);
+      color: var(--navy-muted);
+      font-weight: 600;
+    }
+
+    .loader-wrap {
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .loader-track {
+      width: 100%;
+      height: 14px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid #cbd5e1;
+    }
+
+    .loader-bar {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--red), var(--gold));
+      border-radius: 999px;
+      transition: width 0.08s linear;
+    }
+
+    .loader-text {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--navy-muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .btn-start {
+      margin-top: 4px;
+      padding: 14px 40px;
+      font-size: clamp(15px, 2.2vw, 18px);
+      font-weight: 900;
+      letter-spacing: 1px;
+      color: var(--white);
+      background: linear-gradient(135deg, var(--red), var(--red-dark));
+      border: none;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 10px 20px rgba(220, 38, 38, 0.32);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.3s ease;
+    }
+
+    .btn-start:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .btn-start:not(:disabled):hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 14px 26px rgba(220, 38, 38, 0.4);
+    }
+
+    .btn-start:not(:disabled):active {
+      transform: scale(0.97);
+    }
+
+    /* ==================== HEADER ==================== */
+    .app-header {
+      flex-shrink: 0;
+      height: 58px;
+      background: var(--white);
+      border-bottom: 3px solid var(--red);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 clamp(10px, 2vw, 22px);
+      gap: 10px;
+      box-shadow: 0 2px 10px rgba(30, 41, 59, 0.06);
+      z-index: 10;
+    }
+
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .header-logo {
+      width: 36px;
+      height: 36px;
+      flex-shrink: 0;
+      background: var(--red-light);
+      border: 2px solid var(--red-border);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .header-title-group {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .header-title {
+      font-size: clamp(12px, 1.8vw, 16px);
+      font-weight: 900;
+      color: var(--navy);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-subtitle {
+      font-size: clamp(9px, 1.2vw, 11px);
+      font-weight: 700;
+      color: var(--red);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 36px;
+      padding: 0 11px;
+      border-radius: 10px;
+      border: 1.5px solid #cbd5e1;
+      background: var(--white);
+      color: var(--navy);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      background: #f1f5f9;
+      border-color: var(--navy);
+    }
+
+    .icon-btn.danger:hover {
+      background: var(--red-light);
+      border-color: var(--red);
+      color: var(--red);
+    }
+
+    /* ==================== NAV TAB BAR ==================== */
+    .tab-bar {
+      flex-shrink: 0;
+      background: var(--white);
+      border-bottom: 1px solid #e2e8f0;
+      padding: 6px clamp(8px, 2vw, 20px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(4px, 1vw, 10px);
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px clamp(10px, 1.8vw, 18px);
+      border-radius: 12px;
+      border: 2px solid transparent;
+      background: #f1f5f9;
+      color: var(--navy-muted);
+      font-size: clamp(11px, 1.4vw, 13px);
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.18s ease;
+    }
+
+    .tab-btn:hover {
+      background: #e2e8f0;
+      color: var(--navy);
+    }
+
+    .tab-btn.active {
+      background: var(--red);
+      color: var(--white);
+      border-color: var(--red-dark);
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.25);
+    }
+
+    /* ==================== MAIN CONTENT AREA ==================== */
+    .main-stage {
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+      padding: clamp(8px, 1.5vw, 16px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .tab-panel {
+      display: none;
+      width: 100%;
+      max-width: 1220px;
+      height: 100%;
+      min-height: 0;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .tab-panel.active {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--white);
+      border-radius: var(--radius);
+      border: 2px solid #e2e8f0;
+      box-shadow: var(--shadow);
+      padding: clamp(12px, 2vw, 22px);
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* ==================== TAB 1: TEORI ==================== */
+    .slide-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 2px dashed #e2e8f0;
+      flex-shrink: 0;
+    }
+
+    .slide-badge {
+      background: var(--red);
+      color: var(--white);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .slide-title {
+      font-size: clamp(16px, 2.3vw, 22px);
+      font-weight: 900;
+      color: var(--navy);
+      flex: 1;
+    }
+
+    .slide-body {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1.35fr 0.95fr;
+      gap: clamp(12px, 2vw, 24px);
+      align-items: center;
+      padding: 10px 0;
+      overflow: hidden;
+    }
+
+    .slide-text {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: clamp(12px, 1.55vw, 15.5px);
+      line-height: 1.5;
+      color: var(--navy);
+    }
+
+    .info-box {
+      background: var(--red-light);
+      border-left: 5px solid var(--red);
+      padding: 10px 14px;
+      border-radius: 0 12px 12px 0;
+    }
+
+    .info-box.gold {
+      background: var(--gold-light);
+      border-left-color: var(--gold);
+    }
+
+    .info-box.blue {
+      background: var(--blue-light);
+      border-left-color: var(--blue);
+    }
+
+    .info-box strong {
+      color: var(--navy);
+    }
+
+    .slide-visual {
+      height: 100%;
+      max-height: 310px;
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      text-align: center;
+      gap: 8px;
+    }
+
+    .slide-footer {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 10px;
+      border-top: 2px solid #f1f5f9;
+      gap: 10px;
+    }
+
+    .dot-indicators {
+      display: flex;
+      gap: 8px;
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      background: #cbd5e1;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .dot.active {
+      width: 28px;
+      background: var(--red);
+    }
+
+    /* Tombol Umum */
+    .btn {
+      padding: 9px 18px;
+      border-radius: 12px;
+      border: 2px solid transparent;
+      font-size: clamp(12px, 1.4vw, 14px);
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn:active { transform: scale(0.96); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--red);
+      color: var(--white);
+      border-color: var(--red-dark);
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--red-dark); }
+
+    .btn-secondary {
+      background: #f1f5f9;
+      color: var(--navy);
+      border-color: #cbd5e1;
+    }
+    .btn-secondary:hover:not(:disabled) { background: #e2e8f0; }
+
+    .btn-gold {
+      background: var(--gold);
+      color: var(--navy);
+      border-color: #d97706;
+    }
+
+    /* ==================== TAB 2: PROSEDUR ==================== */
+    .steps-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      align-items: stretch;
+      padding: 12px 0;
+    }
+
+    .step-card {
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 14px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      justify-content: center;
+      gap: 10px;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .step-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--red);
+      background: var(--red-light);
+    }
+
+    .step-num {
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      background: var(--red);
+      color: var(--white);
+      font-size: 20px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(220, 38, 38, 0.3);
+    }
+
+    .step-card h3 {
+      font-size: clamp(13px, 1.5vw, 15px);
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .step-card p {
+      font-size: clamp(11px, 1.3vw, 13px);
+      color: var(--navy-muted);
+      line-height: 1.4;
+    }
+
+    /* ==================== TAB 3: SIMULASI ==================== */
+    .sim-switcher {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+      padding-bottom: 10px;
+      border-bottom: 2px dashed #e2e8f0;
+    }
+
+    .sim-tabs {
+      display: flex;
+      gap: 8px;
+    }
+
+    .sim-mode {
+      display: none;
+      flex: 1;
+      min-height: 0;
+      padding-top: 12px;
+      flex-direction: column;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .sim-mode.active {
+      display: flex;
+    }
+
+    .scenario-box {
+      background: var(--blue-light);
+      border: 2px solid #bfdbfe;
+      border-radius: 16px;
+      padding: clamp(14px, 2vw, 22px);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .scenario-box h3 {
+      font-size: clamp(15px, 2vw, 20px);
+      color: var(--navy);
+      font-weight: 900;
+    }
+
+    .scenario-actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .sim-choice-btn {
+      padding: clamp(12px, 1.8vw, 18px) 12px;
+      border-radius: 14px;
+      border: 2.5px solid #cbd5e1;
+      background: var(--white);
+      color: var(--navy);
+      font-size: clamp(12px, 1.5vw, 15px);
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .sim-choice-btn:hover {
+      border-color: var(--red);
+      background: var(--red-light);
+      transform: translateY(-2px);
+    }
+
+    .sim-feedback {
+      min-height: 44px;
+      border-radius: 12px;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: clamp(12px, 1.4vw, 14px);
+      text-align: center;
+      background: #f1f5f9;
+      color: var(--navy-muted);
+    }
+
+    .sim-feedback.ok { background: var(--green-light); color: #166534; border: 1.5px solid #86efac; }
+    .sim-feedback.err { background: var(--red-light); color: #991b1b; border: 1.5px solid #fca5a5; }
+
+    /* Mode 2: Lini Masa */
+    .timeline-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .match-col {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      justify-content: center;
+    }
+
+    .match-col h4 {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--navy-muted);
+      text-align: center;
+      margin-bottom: 2px;
+    }
+
+    .match-btn {
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 2px solid #cbd5e1;
+      background: var(--white);
+      color: var(--navy);
+      font-size: clamp(11px, 1.3vw, 13px);
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+
+    .match-btn.selected {
+      background: var(--gold-light);
+      border-color: var(--gold);
+      color: #92400e;
+      transform: scale(1.02);
+    }
+
+    .match-btn.matched {
+      background: var(--green-light);
+      border-color: var(--green);
+      color: #166534;
+      cursor: default;
+      opacity: 0.85;
+    }
+
+    .match-btn.wrong {
+      background: var(--red-light);
+      border-color: var(--red);
+      color: #991b1b;
+    }
+
+    /* ==================== TAB 4: LKPD (10 PG) ==================== */
+    .lkpd-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+      padding-bottom: 8px;
+      border-bottom: 2px dashed #e2e8f0;
+      flex-wrap: wrap;
+    }
+
+    .q-nav {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .q-num-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1.5px solid #cbd5e1;
+      background: var(--white);
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--navy);
+      cursor: pointer;
+    }
+
+    .q-num-btn.current {
+      border-color: var(--red);
+      background: var(--red);
+      color: var(--white);
+    }
+
+    .q-num-btn.answered {
+      background: #dbeafe;
+      border-color: var(--blue);
+      color: #1e40af;
+    }
+
+    .q-num-btn.answered.current {
+      background: var(--red);
+      color: var(--white);
+      border-color: var(--red-dark);
+    }
+
+    .lkpd-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 12px;
+      padding: 8px 0;
+    }
+
+    .q-text {
+      font-size: clamp(15px, 2vw, 20px);
+      font-weight: 800;
+      color: var(--navy);
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 14px 18px;
+      line-height: 1.35;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .opt-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 2px solid #cbd5e1;
+      background: var(--white);
+      color: var(--navy);
+      font-size: clamp(12px, 1.5vw, 15px);
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .opt-btn:hover { border-color: var(--red); background: var(--red-light); }
+    .opt-btn.selected {
+      background: #dbeafe;
+      border-color: var(--blue);
+      color: #1e3a8a;
+    }
+    .opt-btn.correct {
+      background: var(--green-light);
+      border-color: var(--green);
+      color: #166534;
+    }
+    .opt-btn.incorrect {
+      background: var(--red-light);
+      border-color: var(--red);
+      color: #991b1b;
+    }
+
+    .opt-key {
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+      border-radius: 8px;
+      background: #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+    }
+
+    .opt-btn.selected .opt-key { background: var(--blue); color: var(--white); }
+
+    .result-banner {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 12px;
+      flex: 1;
+      background: linear-gradient(135deg, #fffbeb 0%, #fef2f2 100%);
+      border: 3px solid var(--gold);
+      border-radius: 20px;
+      padding: 20px;
+    }
+
+    .result-banner.active { display: flex; }
+
+    .score-circle {
+      width: 110px;
+      height: 110px;
+      border-radius: 999px;
+      background: var(--red);
+      color: var(--white);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      font-weight: 900;
+      box-shadow: 0 10px 24px rgba(220, 38, 38, 0.3);
+    }
+
+    .score-circle span { font-size: 12px; font-weight: 700; opacity: 0.9; }
+
+    /* ==================== TAB 5: PENGEMBANG ==================== */
+    .dev-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .dev-card {
+      width: 100%;
+      max-width: 680px;
+      background: linear-gradient(135deg, #ffffff 0%, #fef2f2 100%);
+      border: 3px solid var(--red-border);
+      border-radius: 24px;
+      padding: clamp(20px, 3vw, 34px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .dev-avatar {
+      width: 92px;
+      height: 92px;
+      border-radius: 999px;
+      background: var(--red);
+      color: var(--white);
+      border: 4px solid var(--white);
+      box-shadow: 0 8px 20px rgba(220, 38, 38, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .dev-name {
+      font-size: clamp(20px, 2.8vw, 28px);
+      font-weight: 900;
+      color: var(--navy);
+    }
+
+    .dev-role {
+      font-size: clamp(13px, 1.6vw, 15px);
+      font-weight: 800;
+      color: var(--red);
+      background: var(--white);
+      border: 1.5px solid var(--red-border);
+      padding: 6px 16px;
+      border-radius: 999px;
+    }
+
+    .dev-meta {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .dev-meta-item {
+      background: var(--white);
+      border: 1.5px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 10px;
+      font-size: 13px;
+    }
+
+    .motto-box {
+      width: 100%;
+      background: var(--navy);
+      color: var(--white);
+      padding: 12px 16px;
+      border-radius: 14px;
+      font-size: clamp(12px, 1.5vw, 14px);
+      font-weight: 700;
+      font-style: italic;
+    }
+
+    /* ==================== RESPONSIF HP / LAYAR KECIL ==================== */
+    @media (max-width: 768px) {
+      .slide-body {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+      .slide-visual {
+        display: none;
+      }
+      .steps-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .step-card:last-child {
+        grid-column: span 2;
+      }
+      .scenario-actions {
+        grid-template-columns: 1fr;
+      }
+      .options-grid {
+        grid-template-columns: 1fr;
+      }
+      .lkpd-layout {
+        grid-template-columns: 1fr;
+      }
+      .lkpd-visual-box {
+        max-height: 120px;
+        flex-direction: row;
+        padding: 8px;
+      }
+      .lkpd-visual-box svg {
+        max-height: 92px;
+        width: auto;
+      }
+      .match-board {
+        gap: 8px;
+      }
+      .icon-btn span.btn-label {
+        display: none;
+      }
+      .dev-meta {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ==================== SPLASH SCREEN ==================== -->
+    <div id="splash-screen">
+      <div class="splash-card">
+        <span class="splash-tag">Kelas 4 &amp; 5 SD • Fase B &amp; C</span>
+
+        <!-- Tiga Lambang SVG Kustom -->
+        <div class="emblem-row" aria-label="Lambang Gerakan">
+          <!-- Palang Merah -->
+          <div class="emblem-badge" title="Palang Merah">
+            <svg viewBox="0 0 100 100" width="56" height="56">
+              <rect x="38" y="14" width="24" height="72" rx="3" fill="#dc2626"/>
+              <rect x="14" y="38" width="72" height="24" rx="3" fill="#dc2626"/>
+            </svg>
+          </div>
+          <!-- Bulan Sabit Merah -->
+          <div class="emblem-badge" title="Bulan Sabit Merah">
+            <svg viewBox="0 0 100 100" width="56" height="56">
+              <path d="M62 18a34 34 0 1 0 0 64 26 26 0 1 1 0-64z" fill="#dc2626"/>
+            </svg>
+          </div>
+          <!-- Kristal Merah -->
+          <div class="emblem-badge" title="Kristal Merah">
+            <svg viewBox="0 0 100 100" width="56" height="56">
+              <polygon points="50,14 86,50 50,86 14,50" fill="none" stroke="#dc2626" stroke-width="12" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </div>
+
+        <h1 class="splash-title">
+          Lab Maya Interaktif:<br />
+          <span>Sejarah, Lambang, dan Gerakan Palang Merah &amp; Bulan Sabit Merah</span>
+        </h1>
+        <p class="splash-subtitle">Pengembang: Putu Indah Wulandari, S.Pd</p>
+
+        <!-- Progress Bar Loading -->
+        <div class="loader-wrap">
+          <div class="loader-track">
+            <div class="loader-bar" id="loader-bar"></div>
+          </div>
+          <div class="loader-text">
+            <span id="loader-status">Memuat materi offline...</span>
+            <span id="loader-pct">0%</span>
+          </div>
+        </div>
+
+        <button class="btn-start" id="btn-start" disabled>MULAI</button>
+      </div>
+    </div>
+
+    <!-- ==================== HEADER ==================== -->
+    <header class="app-header">
+      <div class="header-brand">
+        <div class="header-logo">
+          <svg viewBox="0 0 100 100" width="24" height="24">
+            <rect x="38" y="14" width="24" height="72" rx="3" fill="#dc2626"/>
+            <rect x="14" y="38" width="72" height="24" rx="3" fill="#dc2626"/>
+          </svg>
+        </div>
+        <div class="header-title-group">
+          <div class="header-title">Lab Maya Interaktif: Palang Merah &amp; Bulan Sabit Merah</div>
+          <div class="header-subtitle">Sejarah, Lambang &amp; Gerakan • SD Kelas 4 &amp; 5</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button class="icon-btn" id="btn-sound" title="Suara Aktif/Nonaktif">
+          <span id="sound-icon">🔊</span>
+          <span class="btn-label" id="sound-label">Suara</span>
+        </button>
+        <button class="icon-btn" id="btn-home" title="Kembali ke Splash Screen">
+          <span>🏠</span>
+          <span class="btn-label">Home</span>
+        </button>
+        <button class="icon-btn danger" id="btn-reset" title="Reset Semua Aktivitas">
+          <span>🔄</span>
+          <span class="btn-label">Reset</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== NAVIGASI TAB ==================== -->
+    <nav class="tab-bar" role="tablist">
+      <button class="tab-btn active" data-tab="tab-teori">📖 Teori</button>
+      <button class="tab-btn" data-tab="tab-prosedur">🧭 Prosedur</button>
+      <button class="tab-btn" data-tab="tab-simulasi">🎮 Simulasi</button>
+      <button class="tab-btn" data-tab="tab-lkpd">📝 LKPD (10 PG)</button>
+      <button class="tab-btn" data-tab="tab-pengembang">👩‍🏫 Pengembang</button>
+    </nav>
+
+    <!-- ==================== MAIN STAGE ==================== -->
+    <main class="main-stage">
+      <!-- TAB 1: TEORI -->
+      <section class="tab-panel active" id="tab-teori">
+        <div class="card">
+          <div class="slide-header">
+            <span class="slide-badge" id="teori-badge">Slide 1 / 4</span>
+            <h2 class="slide-title" id="teori-title">Sejarah Dunia: Pertempuran Solferino</h2>
+          </div>
+
+          <div class="slide-body" id="teori-body"></div>
+
+          <div class="slide-footer">
+            <button class="btn btn-secondary" id="teori-prev">⬅ Sebelumnya</button>
+            <div class="dot-indicators" id="teori-dots"></div>
+            <button class="btn btn-primary" id="teori-next">Selanjutnya ➡</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: PROSEDUR -->
+      <section class="tab-panel" id="tab-prosedur">
+        <div class="card">
+          <div class="slide-header">
+            <span class="slide-badge">Panduan Belajar</span>
+            <h2 class="slide-title">Prosedur Penggunaan Lab Maya Interaktif</h2>
+          </div>
+
+          <div class="steps-grid" style="grid-template-columns: repeat(4, 1fr);">
+            <div class="step-card">
+              <div class="step-num">1</div>
+              <h3>Baca Teori</h3>
+              <p>Pelajari 4 slide interaktif tentang Solferino, 3 komponen gerakan, sejarah lambang, serta PMI &amp; UU No. 1 Tahun 2018.</p>
+            </div>
+            <div class="step-card">
+              <div class="step-num">2</div>
+              <h3>Mainkan Simulasi Menjodohkan</h3>
+              <p>Klik satu kartu di kolom kiri lalu klik pasangannya yang tepat di kolom kanan hingga ke-6 pasangan cocok.</p>
+            </div>
+            <div class="step-card">
+              <div class="step-num">3</div>
+              <h3>Kerjakan LKPD 10 PG</h3>
+              <p>Amati gambar SVG di setiap soal, pilih jawaban terbaikmu, dan baca pembahasan instan yang muncul.</p>
+            </div>
+            <div class="step-card">
+              <div class="step-num">4</div>
+              <h3>Lihat Skor &amp; Reset</h3>
+              <p>Cek nilai akhirmu dan gunakan tombol Reset kapan saja jika ingin berlatih ulang dari awal.</p>
+            </div>
+          </div>
+
+          <div class="slide-footer" style="justify-content: center;">
+            <button class="btn btn-primary" id="btn-go-teori">Mulai dari Teori ➡</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: SIMULASI MENJODOHKAN -->
+      <section class="tab-panel" id="tab-simulasi">
+        <div class="card">
+          <div class="sim-switcher">
+            <div>
+              <h2 style="font-size:clamp(15px,2vw,20px); font-weight:900; color:var(--navy);">🎮 Simulasi Menjodohkan Interaktif</h2>
+              <span style="font-size:12px; font-weight:700; color:var(--navy-muted);">Klik 1 kartu di kiri, lalu klik pasangannya di kanan!</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span class="slide-badge" id="match-progress-badge">Cocok: 0 / 6</span>
+              <button class="btn btn-secondary" id="btn-reset-match" style="padding:6px 12px; font-size:12px;">↻ Acak Ulang</button>
+            </div>
+          </div>
+
+          <div class="match-board">
+            <div class="match-column" id="match-left">
+              <div class="match-col-title">Konsep / Tokoh / Tahun</div>
+            </div>
+            <div class="match-column" id="match-right">
+              <div class="match-col-title">Pasangan Jawaban</div>
+            </div>
+          </div>
+
+          <div class="sim-feedback" id="match-feedback">Ayo jodohkan ke-6 pasangan dengan benar!</div>
+        </div>
+      </section>
+
+      <!-- TAB 4: LKPD (10 PG + GAMBAR SVG) -->
+      <section class="tab-panel" id="tab-lkpd">
+        <div class="card">
+          <div class="lkpd-top">
+            <div class="q-nav" id="lkpd-nav"></div>
+            <span class="slide-badge" id="lkpd-progress">Terjawab: 0 / 10</span>
+          </div>
+
+          <div class="lkpd-body" id="lkpd-quiz-area">
+            <div class="lkpd-layout">
+              <div class="lkpd-left">
+                <div class="q-text" id="lkpd-q-text"></div>
+                <div class="options-grid" id="lkpd-options"></div>
+                <div class="lkpd-explain" id="lkpd-explain"></div>
+              </div>
+              <div class="lkpd-visual-box" id="lkpd-visual"></div>
+            </div>
+          </div>
+
+          <div class="result-banner" id="lkpd-result">
+            <div class="score-circle">
+              <div id="lkpd-final-score">0</div>
+              <span>SKOR</span>
+            </div>
+            <h2 id="lkpd-final-msg">Hebat! Terus Belajar!</h2>
+            <p style="font-size:15px; font-weight:800; color:var(--red);">
+              "PMR: Peduli, Berbagi, dan Menginspirasi"
+            </p>
+            <p style="font-size:13px; font-weight:700; color:var(--navy-muted);">
+              Kemanusiaan Tanpa Batas ❤️
+            </p>
+            <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
+              <button class="btn btn-secondary" id="btn-review-lkpd">Lihat Pembahasan</button>
+              <button class="btn btn-primary" id="btn-retry-lkpd">Ulangi LKPD</button>
+            </div>
+          </div>
+
+          <div class="slide-footer" id="lkpd-footer">
+            <button class="btn btn-secondary" id="lkpd-prev">⬅ Sebelumnya</button>
+            <button class="btn btn-gold" id="lkpd-check">Cek Jawaban / Lihat Hasil</button>
+            <button class="btn btn-primary" id="lkpd-next">Selanjutnya ➡</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: PENGEMBANG -->
+      <section class="tab-panel" id="tab-pengembang">
+        <div class="card">
+          <div class="dev-wrap">
+            <div class="dev-card">
+              <div class="dev-avatar">
+                <svg viewBox="0 0 64 64" width="52" height="52" fill="none">
+                  <circle cx="32" cy="22" r="11" fill="#ffffff"/>
+                  <path d="M12 52c0-11 9-18 20-18s20 7 20 18" fill="#ffffff"/>
+                </svg>
+              </div>
+              <div class="dev-name">Putu Indah Wulandari, S.Pd</div>
+              <div class="dev-role">Guru SD &amp; Pengembang Lab Maya Interaktif</div>
+
+              <div class="dev-meta">
+                <div class="dev-meta-item">
+                  <strong>Sasaran Peserta Didik</strong><br />
+                  Siswa Kelas 4 &amp; 5 SD (Fase B &amp; C)
+                </div>
+                <div class="dev-meta-item">
+                  <strong>Tema Pembelajaran</strong><br />
+                  Sejarah, Lambang &amp; Gerakan Palang Merah &amp; Bulan Sabit Merah
+                </div>
+              </div>
+
+              <div class="motto-box">
+                "PMR: Peduli, Berbagi, dan Menginspirasi — Kemanusiaan Tanpa Batas"
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // ==================== WEB AUDIO API (OFFLINE SOUND FX) ====================
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, duration = 0.09, type = 'sine', vol = 0.09) {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        gain.gain.setValueAtTime(vol, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function sfxClick() { playTone(520, 0.06, 'triangle', 0.07); }
+    function sfxTab() { playTone(440, 0.05, 'sine', 0.05); setTimeout(() => playTone(660, 0.07, 'sine', 0.05), 45); }
+    function sfxCorrect() { playTone(523, 0.09, 'sine', 0.08); setTimeout(() => playTone(659, 0.09, 'sine', 0.08), 80); setTimeout(() => playTone(784, 0.14, 'sine', 0.08), 160); }
+    function sfxWrong() { playTone(260, 0.12, 'sawtooth', 0.06); setTimeout(() => playTone(190, 0.18, 'sawtooth', 0.06), 100); }
+    function sfxFinish() {
+      playTone(523, 0.1, 'sine', 0.08);
+      setTimeout(() => playTone(659, 0.1, 'sine', 0.08), 90);
+      setTimeout(() => playTone(784, 0.1, 'sine', 0.08), 180);
+      setTimeout(() => playTone(1046, 0.25, 'sine', 0.09), 270);
+    }
+
+    // ==================== DATA TEORI (4 SLIDE INTERAKTIF) ====================
+    const teoriSlides = [
+      {
+        badge: 'Slide 1 / 4',
+        title: 'Pertempuran Solferino & Lahirnya Gagasan',
+        text: `
+          <div class="info-box">
+            <strong>24 Juni 1859 — Pertempuran Solferino (Italia):</strong><br/>
+            Perang antara tentara <strong>Prancis</strong> dan <strong>Austria</strong> mengakibatkan sekitar <strong>40.000</strong> tentara terluka dan tewas.
+          </div>
+          <div class="info-box gold">
+            <strong>Jean Henry Dunant (Pengusaha Swiss):</strong><br/>
+            Hatinya tergerak menolong korban dari kedua belah pihak tanpa membeda-bedakan, serta mengajak penduduk setempat membantu merawat mereka.
+          </div>
+          <div class="info-box blue">
+            <strong>Buku "Memory of Solferino" (1862) berisi 2 gagasan:</strong><br/>
+            1. Membentuk organisasi sukarelawan yang disiapkan pada masa damai.<br/>
+            2. Membuat perjanjian internasional untuk melindungi sukarelawan &amp; korban perang.
+          </div>
+        `,
+        visual: `
+          <svg viewBox="0 0 200 150" width="180" height="135">
+            <rect x="10" y="10" width="180" height="130" rx="16" fill="#eff6ff" stroke="#bfdbfe" stroke-width="3"/>
+            <rect x="58" y="24" width="84" height="102" rx="8" fill="#dc2626"/>
+            <rect x="66" y="28" width="70" height="94" rx="5" fill="#fffbeb"/>
+            <rect x="95" y="48" width="12" height="32" rx="2" fill="#dc2626"/>
+            <rect x="85" y="58" width="32" height="12" rx="2" fill="#dc2626"/>
+            <text x="101" y="96" text-anchor="middle" font-size="9" font-weight="900" fill="#1e3a8a">MEMORY OF</text>
+            <text x="101" y="108" text-anchor="middle" font-size="9" font-weight="900" fill="#dc2626">SOLFERINO (1862)</text>
+          </svg>
+          <div class="lkpd-visual-caption">Awal Sejarah Kemanusiaan Dunia</div>
+        `
+      },
+      {
+        badge: 'Slide 2 / 4',
+        title: '3 Komponen Gerakan Internasional',
+        text: `
+          <div class="info-box">
+            <strong>1. ICRC (1863) — Komite Internasional Palang Merah:</strong><br/>
+            Organisasi netral &amp; mandiri yang bertugas melindungi kehidupan serta martabat korban perang/konflik bersenjata dan mengembangkan Hukum Humaniter Internasional (HHI).
+          </div>
+          <div class="info-box gold">
+            <strong>2. IFRC (1919) — Federasi Internasional:</strong><br/>
+            Awalnya bernama <em>Liga Perhimpunan Palang Merah</em> (diprakarsai <strong>Henry Pomeroy Davison</strong>). Berfungsi mengoordinasikan bantuan bencana antar perhimpunan nasional.
+          </div>
+          <div class="info-box blue">
+            <strong>3. Perhimpunan Nasional:</strong><br/>
+            Saat ini terdapat <strong>192 negara</strong> anggota. Dalam 1 negara hanya boleh ada <strong>1 perhimpunan nasional</strong> (di Indonesia: PMI).
+          </div>
+        `,
+        visual: `
+          <svg viewBox="0 0 200 150" width="180" height="135">
+            <rect x="10" y="10" width="180" height="130" rx="16" fill="#fef2f2" stroke="#fecaca" stroke-width="3"/>
+            <circle cx="100" cy="48" r="26" fill="#dc2626"/>
+            <text x="100" y="52" text-anchor="middle" font-size="11" font-weight="900" fill="#ffffff">ICRC</text>
+            <circle cx="56" cy="104" r="26" fill="#1e3a8a"/>
+            <text x="56" y="108" text-anchor="middle" font-size="11" font-weight="900" fill="#ffffff">IFRC</text>
+            <circle cx="144" cy="104" r="26" fill="#f59e0b"/>
+            <text x="144" y="108" text-anchor="middle" font-size="10" font-weight="900" fill="#1e3a8a">PMI</text>
+            <line x1="84" y1="68" x2="70" y2="83" stroke="#64748b" stroke-width="3"/>
+            <line x1="116" y1="68" x2="130" y2="83" stroke="#64748b" stroke-width="3"/>
+            <line x1="82" y1="104" x2="118" y2="104" stroke="#64748b" stroke-width="3"/>
+          </svg>
+          <div class="lkpd-visual-caption">ICRC • IFRC • Perhimpunan Nasional</div>
+        `
+      },
+      {
+        badge: 'Slide 3 / 4',
+        title: 'Sejarah Lambang & Sanksi Penyalahgunaan',
+        text: `
+          <div class="info-box">
+            <strong>• Palang Merah (1864):</strong> Diadopsi pada Konvensi Jenewa, digunakan oleh <strong>157 negara</strong>.<br/>
+            <strong>• Bulan Sabit Merah (1876):</strong> Digunakan Kerajaan Ottoman Turki, diadopsi resmi tahun <strong>1929</strong> (<strong>34 negara</strong>).<br/>
+            <strong>• Kristal Merah (2005):</strong> Disahkan melalui Protokol Tambahan III (<strong>1 negara</strong>).
+          </div>
+          <div class="info-box gold">
+            <strong>⚠️ Sanksi Hukum Penyalahgunaan Lambang:</strong><br/>
+            Individu, kelompok, atau perusahaan yang menyalahgunakan lambang Palang Merah untuk <strong>mencari keuntungan pribadi</strong> dapat dipenjara maksimal <strong>10 tahun</strong> dan denda maksimal <strong>Rp10 miliar</strong>!
+          </div>
+        `,
+        visual: `
+          <svg viewBox="0 0 210 140" width="190" height="126">
+            <rect x="6" y="14" width="60" height="82" rx="10" fill="#ffffff" stroke="#fecaca" stroke-width="3"/>
+            <rect x="30" y="32" width="12" height="44" rx="2" fill="#dc2626"/>
+            <rect x="14" y="48" width="44" height="12" rx="2" fill="#dc2626"/>
+            <text x="36" y="114" text-anchor="middle" font-size="9" font-weight="900" fill="#1e3a8a">1864</text>
+
+            <rect x="75" y="14" width="60" height="82" rx="10" fill="#ffffff" stroke="#fecaca" stroke-width="3"/>
+            <path d="M113 33a22 22 0 1 0 0 44 17 17 0 1 1 0-44z" fill="#dc2626"/>
+            <text x="105" y="114" text-anchor="middle" font-size="9" font-weight="900" fill="#1e3a8a">1876</text>
+
+            <rect x="144" y="14" width="60" height="82" rx="10" fill="#ffffff" stroke="#fecaca" stroke-width="3"/>
+            <polygon points="174,31 196,55 174,79 152,55" fill="none" stroke="#dc2626" stroke-width="8" stroke-linejoin="round"/>
+            <text x="174" y="114" text-anchor="middle" font-size="9" font-weight="900" fill="#1e3a8a">2005</text>
+          </svg>
+          <div class="lkpd-visual-caption">Tiga Lambang Resmi Internasional</div>
+        `
+      },
+      {
+        badge: 'Slide 4 / 4',
+        title: 'Palang Merah Indonesia (PMI)',
+        text: `
+          <div class="info-box">
+            <strong>Berdiri: 17 September 1945</strong><br/>
+            Dibentuk atas perintah <strong>Presiden Soekarno</strong> kepada Menteri Kesehatan <strong>Dr. Boentaran Martoatmodjo</strong>. Ketua pertama PMI adalah <strong>Drs. Mohammad Hatta</strong>.
+          </div>
+          <div class="info-box blue">
+            <strong>Pengakuan &amp; Landasan Hukum:</strong><br/>
+            Diakui secara internasional oleh ICRC &amp; IFRC pada tahun <strong>1950</strong>. Diperkuat oleh <strong>UU No. 1 Tahun 2018</strong> tentang Kepalangmerahan.
+          </div>
+          <div class="info-box gold">
+            <strong>2 Fungsi Lambang Palang Merah:</strong><br/>
+            1. <strong>Tanda Pelindung</strong> (saat konflik bersenjata/perang).<br/>
+            2. <strong>Tanda Pengenal</strong> (identitas resmi petugas, kendaraan &amp; tempat bantuan).
+          </div>
+        `,
+        visual: `
+          <svg viewBox="0 0 200 150" width="180" height="135">
+            <rect x="10" y="10" width="180" height="130" rx="16" fill="#fef2f2" stroke="#fecaca" stroke-width="3"/>
+            <circle cx="100" cy="64" r="40" fill="#ffffff" stroke="#dc2626" stroke-width="5"/>
+            <rect x="90" y="42" width="20" height="44" rx="2" fill="#dc2626"/>
+            <rect x="78" y="54" width="44" height="20" rx="2" fill="#dc2626"/>
+            <text x="100" y="124" text-anchor="middle" font-size="14" font-weight="900" fill="#1e3a8a">PMI • 17 Sep 1945</text>
+          </svg>
+          <div class="lkpd-visual-caption">Satu-satunya Perhimpunan Nasional di Indonesia</div>
+        `
+      }
+    ];
+
+    let teoriIndex = 0;
+
+    function renderTeori() {
+      const slide = teoriSlides[teoriIndex];
+      document.getElementById('teori-badge').textContent = slide.badge;
+      document.getElementById('teori-title').textContent = slide.title;
+      document.getElementById('teori-body').innerHTML = `
+        <div class="slide-text">${slide.text}</div>
+        <div class="slide-visual">${slide.visual}</div>
+      `;
+
+      const dotsWrap = document.getElementById('teori-dots');
+      dotsWrap.innerHTML = '';
+      teoriSlides.forEach((_, idx) => {
+        const dot = document.createElement('button');
+        dot.className = 'dot' + (idx === teoriIndex ? ' active' : '');
+        dot.setAttribute('aria-label', `Slide ${idx + 1}`);
+        dot.addEventListener('click', () => {
+          sfxClick();
+          teoriIndex = idx;
+          renderTeori();
+        });
+        dotsWrap.appendChild(dot);
+      });
+
+      document.getElementById('teori-prev').disabled = teoriIndex === 0;
+      document.getElementById('teori-next').disabled = teoriIndex === teoriSlides.length - 1;
+    }
+
+    // ==================== DATA SIMULASI MENJODOHKAN (6 PASANGAN) ====================
+    const pairColors = ['#dc2626', '#2563eb', '#16a34a', '#d97706', '#7c3aed', '#0891b2'];
+    const matchPairs = [
+      { id: 1, left: 'Jean Henry Dunant', right: 'Pelopor Palang Merah & penulis Memory of Solferino' },
+      { id: 2, left: '1864', right: 'Tahun penetapan lambang Palang Merah' },
+      { id: 3, left: '1876', right: 'Tahun pertama Bulan Sabit Merah digunakan (Turki)' },
+      { id: 4, left: 'ICRC (1863)', right: 'Melindungi korban perang & konflik bersenjata' },
+      { id: 5, left: 'IFRC (1919)', right: 'Koordinasi bantuan bencana antar perhimpunan nasional' },
+      { id: 6, left: '17 September 1945', right: 'Hari berdirinya Palang Merah Indonesia (PMI)' }
+    ];
+
+    let selectedLeftId = null;
+    let matchedPairIds = new Set();
+
+    function renderMatchGame() {
+      selectedLeftId = null;
+      matchedPairIds.clear();
+      document.getElementById('match-progress-badge').textContent = 'Cocok: 0 / 6';
+      const fb = document.getElementById('match-feedback');
+      fb.className = 'sim-feedback';
+      fb.textContent = 'Ayo jodohkan ke-6 pasangan dengan benar!';
+
+      const leftCol = document.getElementById('match-left');
+      const rightCol = document.getElementById('match-right');
+      leftCol.innerHTML = '<div class="match-col-title">Konsep / Tokoh / Tahun</div>';
+      rightCol.innerHTML = '<div class="match-col-title">Pasangan Jawaban</div>';
+
+      const shuffledRight = [...matchPairs].sort(() => Math.random() - 0.5);
+
+      matchPairs.forEach((pair, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'match-item';
+        btn.dataset.id = pair.id;
+        btn.innerHTML = `<span>${pair.left}</span><span class="pair-badge" id="l-badge-${pair.id}">${idx + 1}</span>`;
+        btn.addEventListener('click', () => {
+          if (matchedPairIds.has(pair.id)) return;
+          sfxClick();
+          document.querySelectorAll('#match-left .match-item').forEach(el => el.classList.remove('selected'));
+          btn.classList.add('selected');
+          selectedLeftId = pair.id;
+        });
+        leftCol.appendChild(btn);
+      });
+
+      shuffledRight.forEach(pair => {
+        const btn = document.createElement('button');
+        btn.className = 'match-item';
+        btn.dataset.id = pair.id;
+        btn.innerHTML = `<span class="pair-badge" id="r-badge-${pair.id}">?</span><span style="flex:1; text-align:right;">${pair.right}</span>`;
+        btn.addEventListener('click', () => {
+          if (matchedPairIds.has(pair.id)) return;
+          if (!selectedLeftId) {
+            sfxWrong();
+            fb.className = 'sim-feedback err';
+            fb.textContent = 'Pilih salah satu kartu di kolom kiri terlebih dahulu!';
+            return;
+          }
+          if (selectedLeftId === pair.id) {
+            matchedPairIds.add(pair.id);
+            const color = pairColors[(pair.id - 1) % pairColors.length];
+            const leftBtn = document.querySelector(`#match-left .match-item[data-id="${pair.id}"]`);
+            [leftBtn, btn].forEach(el => {
+              el.classList.remove('selected');
+              el.classList.add('matched');
+              el.style.borderColor = color;
+              el.style.background = color + '18';
+            });
+            const lBadge = document.getElementById(`l-badge-${pair.id}`);
+            const rBadge = document.getElementById(`r-badge-${pair.id}`);
+            if (lBadge) { lBadge.style.background = color; lBadge.textContent = '✓'; }
+            if (rBadge) { rBadge.style.background = color; rBadge.textContent = '✓'; }
+            selectedLeftId = null;
+
+            const count = matchedPairIds.size;
+            document.getElementById('match-progress-badge').textContent = `Cocok: ${count} / 6`;
+            if (count === matchPairs.length) {
+              sfxFinish();
+              fb.className = 'sim-feedback ok';
+              fb.textContent = '🎉 Hebat sekali! Semua 6 pasangan berhasil dijodohkan dengan benar!';
+            } else {
+              sfxCorrect();
+              fb.className = 'sim-feedback ok';
+              fb.textContent = `Benar! ${count} pasangan sudah cocok. Lanjutkan!`;
+            }
+          } else {
+            sfxWrong();
+            btn.classList.add('wrong');
+            setTimeout(() => btn.classList.remove('wrong'), 420);
+            fb.className = 'sim-feedback err';
+            fb.textContent = 'Belum cocok! Coba perhatikan kembali pasangannya.';
+          }
+        });
+        rightCol.appendChild(btn);
+      });
+    }
+
+    // ==================== DATA LKPD (10 SOAL TERBARU + SVG KUSTOM) ====================
+    const lkpdQuestions = [
+      {
+        q: '1. Kapan dan di mana peristiwa pertempuran yang menginspirasi lahirnya gerakan Palang Merah?',
+        opts: ['24 Juni 1859 di Paris, Prancis', '24 Juni 1859 di Solferino, Italia', '17 September 1945 di Jakarta', '18 Juni 1864 di Jenewa, Swiss'],
+        ans: 1,
+        explain: 'Pertempuran Solferino terjadi pada 24 Juni 1859 di Italia antara tentara Prancis dan Austria.',
+        caption: 'Pertempuran Solferino, 1859',
+        svg: `<svg viewBox="0 0 180 140" width="165" height="128">
+          <rect x="8" y="8" width="164" height="124" rx="14" fill="#eff6ff" stroke="#bfdbfe" stroke-width="2"/>
+          <path d="M12 105 Q55 75 95 95 T168 88 L168 130 L12 130 Z" fill="#bbf7d0"/>
+          <line x1="125" y1="24" x2="125" y2="96" stroke="#475569" stroke-width="4"/>
+          <rect x="127" y="26" width="12" height="22" fill="#1d4ed8"/>
+          <rect x="139" y="26" width="12" height="22" fill="#ffffff"/>
+          <rect x="151" y="26" width="12" height="22" fill="#dc2626"/>
+          <circle cx="52" cy="78" r="10" fill="#1e3a8a"/>
+          <rect x="42" y="88" width="20" height="24" rx="6" fill="#2563eb"/>
+          <rect x="74" y="96" width="34" height="16" rx="4" fill="#dc2626"/>
+          <text x="91" y="108" text-anchor="middle" font-size="9" font-weight="900" fill="#fff">1859</text>
+        </svg>`
+      },
+      {
+        q: '2. Siapa tokoh yang tergerak menolong para korban perang di Solferino?',
+        opts: ['Henry Ford', 'Jean Henry Dunant', 'Henry Polri Davidson', 'Dr. Boentaran Martoatmojo'],
+        ans: 1,
+        explain: 'Jean Henry Dunant, seorang pengusaha asal Swiss, tergerak menolong korban di kedua belah pihak.',
+        caption: 'Jean Henry Dunant',
+        svg: `<svg viewBox="0 0 180 140" width="165" height="128">
+          <rect x="8" y="8" width="164" height="124" rx="14" fill="#fef2f2" stroke="#fecaca" stroke-width="2"/>
+          <circle cx="90" cy="52" r="24" fill="#fde68a" stroke="#1e293b" stroke-width="3"/>
+          <path d="M68 48 Q90 22 112 48 Q112 30 90 28 Q68 30 68 48 Z" fill="#334155"/>
+          <path d="M74 64 Q90 74 106 64 Q104 76 90 78 Q76 76 74 64 Z" fill="#334155"/>
+          <path d="M46 126 Q46 86 90 86 Q134 86 134 126 Z" fill="#1e293b"/>
+          <polygon points="82,88 90,104 98,88" fill="#ffffff"/>
+          <circle cx="136" cy="36" r="14" fill="#dc2626"/>
+          <rect x="133" y="28" width="6" height="16" fill="#fff"/>
+          <rect x="128" y="33" width="16" height="6" fill="#fff"/>
+        </svg>`
+      },
+      {
+        q: '3. Apa dua gagasan penting yang ditulis oleh Jean Henry Dunant dalam bukunya "Memori Solferino"?',
+        opts: ['Membentuk organisasi sukarelawan dan perjanjian internasional', 'Menyebarkan agama dan ilmu pengetahuan', 'Membuat rumah sakit di seluruh dunia', 'Mendirikan tentara sukarela'],
+        ans: 0,
+        explain: 'Buku Memori Solferino (1862) mengusulkan organisasi sukarelawan dan perjanjian internasional (HHI).',
+        caption: 'Buku Memori Solferino (1862)',
+        svg: `<svg viewBox="0 0 180 140" width="165" height="128">
+          <rect x="44" y="14" width="92" height="112" rx="10" fill="#dc2626"/>
+          <rect x="54" y="18" width="76" height="104" rx="6" fill="#fffbeb"/>
+          <rect x="86" y="42" width="12" height="34" rx="2" fill="#dc2626"/>
+          <rect x="75" y="53" width="34" height="12" rx="2" fill="#dc2626"/>
+          <text x="92" y="96" text-anchor="middle" font-size="9" font-weight="900" fill="#1e293b">MEMORI</text>
+          <text x="92" y="108" text-anchor="middle" font-size="9" font-weight="900" fill="#dc2626">SOLFERINO</text>
+        </svg>`
+      },
+      {
+        q: '4. Apa nama tiga komponen utama dalam Gerakan Palang Merah dan Bulan Sabit Merah Internasional?',
+        opts: ['PMI, TNI, dan WHO', 'ICRC, Federasi Internasional, dan Perhimpunan Nasional', 'PBB, IC, dan UNICEF', 'Donor, Relawan, dan Pemerintah'],
+        ans: 1,
+        explain: 'Tiga komponennya adalah ICRC (1863), Federasi Internasional/IFRC (1919), dan Perhimpunan Nasional.',
+        caption: '3 Komponen Gerakan',
+        svg: `<svg viewBox="0 0 180 140" width="165" height="128">
+          <circle cx="90" cy="70" r="52" fill="#ffffff" stroke="#fecaca" stroke-width="5"/>
+          <rect x="78" y="34" width="24" height="72" rx="3" fill="#dc2626"/>
+          <rect x="54" y="58" width="72" height="24" rx="3" fill="#dc2626"/>
+          <circle cx="90" cy="18" r="10" fill="#1e3a8a"/>
+          <circle cx="40" cy="100" r="10" fill="#f59e0b"/>
+          <circle cx="140" cy="100" r="10" fill="#16a34a"/>
+        </svg>`
+      },
+      {
+        q: '5. Apa tugas dari Komite Internasional Palang Merah (ICRC)?',
+        opts: ['Mengatur kegiatan PMI di Indonesia', 'Memberikan bantuan dan melindungi korban perang', 'Mengadakan konferensi internasional', 'Mengelola dana kemanusiaan dunia'],
+        ans: 1,
+        explain: 'ICRC (1863) bertugas melindungi kehidupan dan martabat korban perang serta mengembangkan HHI.',
+        caption: 'Lencana ICRC (Jenewa)',
+        svg: `<svg viewBox="0 0 180 140" width="165" height="128">
+          <circle cx="90" cy="60" r="46" fill="#fff" stroke="#1e293b" stroke-width="4"/>
+          <circle cx="90" cy="60" r="32" fill="#fff" stroke="#1e293b" stroke-width="2"/>
+          <rect x="82" y="38" width="16" height="44" fill="#dc2626"/>
+          <rect x="68" y="52" width="44" height="16" fill="#dc2626"/>
+          <text x="90" y="128" text-anchor="middle" font-size="16" font-weight="900" fill="#1e293b">ICRC</text>
+        </svg>`
+      },
+      {
+        q: '6. Apa fungsi Federasi Internasional perhimpunan Palang Merah dan Bulan Sabit Merah?',
+        opts: ['Mengelola rumah sakit di setiap negara', 'Menjadi badan koordinasi antar perhimpunan nasional', 'Menegakkan hukum internasional', 'Mengatur penggunaan lambang'],
+        ans: 1,
+        explain: 'Federasi Internasional (IFRC, 1919) mengoordinasikan perhimpunan nasional dalam bantuan kemanusiaan.',
+        caption: 'Logo IFRC (+ & Bulan Sabit)',
+        svg: `<svg viewBox="0 0 180 140" width="165" height="128">
+          <rect x="12" y="16" width="156" height="82" rx="14" fill="#fff" stroke="#e2e8f0" stroke-width="3"/>
+          <rect x="52" y="32" width="16" height="50" rx="2" fill="#dc2626"/>
+          <rect x="35" y="49" width="50" height="16" rx="2" fill="#dc2626"/>
+          <path d="M128 33a24 24 0 1 0 0 48 18 18 0 1 1 0-48z" fill="#dc2626"/>
+          <text x="90" y="126" text-anchor="middle" font-size="18" font-weight="900" fill="#1e3a8a">IFRC</text>
+        </svg>`
+      },
+      {
+        q: '7. Lambang Palang Merah pertama kali ditetapkan pada tahun ... dengan latar belakang putih.',
+        opts: ['1863', '1864', '1876', '1929'],
+        ans: 1,
+        explain: 'Lambang Palang Merah diadopsi pada Konferensi Diplomatik di Jenewa tahun 1864.',
+        caption: 'Palang Merah (1864)',
+        svg: `<svg viewBox="0 0 180 140" width="165" height="128">
+          <rect x="26" y="14" width="128" height="112" rx="14" fill="#ffffff" stroke="#fecaca" stroke-width="4"/>
+          <rect x="76" y="28" width="28" height="84" rx="3" fill="#dc2626"/>
+          <rect x="48" y="56" width="84" height="28" rx="3" fill="#dc2626"/>
+        </svg>`
+      },
+      {
+        q: '8. Pada tahun berapa lambang Bulan Sabit Merah pertama kali digunakan?',
+        opts: ['1863', '1876', '1929', '1945'],
+        ans: 1,
+        explain: 'Bulan Sabit Merah pertama kali digunakan oleh Kerajaan Ottoman Turki pada tahun 1876.',
+        caption: 'Bulan Sabit Merah (1876)',
+        svg: `<svg viewBox="0 0 180 140" width="165" height="128">
+          <rect x="26" y="14" width="128" height="112" rx="14" fill="#ffffff" stroke="#fecaca" stroke-width="4"/>
+          <path d="M108 32a38 38 0 1 0 0 76 29 29 0 1 1 0-76z" fill="#dc2626"/>
+        </svg>`
+      },
+      {
+        q: '9. Apa yang menjadi dasar pembentukan Palang Merah Indonesia (PMI)?',
+        opts: ['Perintah Presiden Sukarno pada 17 September 1945', 'Keputusan PBB tahun 1945', 'Usulan masyarakat Indonesia', 'Perjanjian internasional tahun 1950'],
+        ans: 0,
+        explain: 'PMI didirikan atas perintah Presiden Sukarno kepada dr. Boentaran Martoatmojo pada 17 September 1945.',
+        caption: 'Palang Merah Indonesia (PMI)',
+        svg: `<svg viewBox="0 0 180 140" width="165" height="128">
+          <circle cx="90" cy="56" r="40" fill="#fff" stroke="#dc2626" stroke-width="5"/>
+          <rect x="80" y="34" width="20" height="44" rx="2" fill="#dc2626"/>
+          <rect x="68" y="46" width="44" height="20" rx="2" fill="#dc2626"/>
+          <text x="90" y="124" text-anchor="middle" font-size="20" font-weight="900" fill="#1e3a8a">PMI</text>
+        </svg>`
+      },
+      {
+        q: '10. Apa sanksi yang dapat dikenakan bagi penyalahgunaan lambang Palang Merah untuk mencari keuntungan?',
+        opts: ['Denda maksimal 1 miliar rupiah', 'Penjara maksimal 5 tahun', 'Penjara maksimal 10 tahun dan denda maksimal 10 miliar rupiah', 'Teguran tertulis saja'],
+        ans: 2,
+        explain: 'Penyalahgunaan untuk keuntungan dikenakan penjara maksimal 10 tahun dan denda maksimal Rp10 miliar.',
+        caption: 'Sanksi Hukum Kepalangmerahan',
+        svg: `<svg viewBox="0 0 180 140" width="165" height="128">
+          <rect x="20" y="102" width="140" height="18" rx="6" fill="#78350f"/>
+          <rect x="38" y="92" width="104" height="12" rx="4" fill="#92400e"/>
+          <g transform="rotate(-28 92 60)">
+            <rect x="66" y="40" width="52" height="24" rx="6" fill="#b45309"/>
+            <rect x="86" y="64" width="12" height="48" rx="5" fill="#78350f"/>
+          </g>
+          <circle cx="48" cy="36" r="14" fill="#fef2f2" stroke="#dc2626" stroke-width="3"/>
+          <text x="48" y="41" text-anchor="middle" font-size="11" font-weight="900" fill="#dc2626">UU</text>
+        </svg>`
+      }
+    ];
+
+    let lkpdIndex = 0;
+    let lkpdAnswers = new Array(10).fill(null);
+    let lkpdReviewMode = false;
+
+    function renderLKPD() {
+      const nav = document.getElementById('lkpd-nav');
+      nav.innerHTML = '';
+      lkpdQuestions.forEach((_, idx) => {
+        const b = document.createElement('button');
+        b.className = 'q-num-btn' +
+          (idx === lkpdIndex ? ' current' : '') +
+          (lkpdAnswers[idx] !== null ? ' answered' : '');
+        b.textContent = idx + 1;
+        b.addEventListener('click', () => {
+          sfxClick();
+          lkpdIndex = idx;
+          showLKPDQuiz();
+        });
+        nav.appendChild(b);
+      });
+
+      const answeredCount = lkpdAnswers.filter(v => v !== null).length;
+      document.getElementById('lkpd-progress').textContent = `Terjawab: ${answeredCount} / 10`;
+
+      const item = lkpdQuestions[lkpdIndex];
+      document.getElementById('lkpd-q-text').textContent = item.q;
+      document.getElementById('lkpd-visual').innerHTML = `${item.svg}<div class="lkpd-visual-caption">${item.caption}</div>`;
+
+      const expEl = document.getElementById('lkpd-explain');
+      const selected = lkpdAnswers[lkpdIndex];
+      if (selected !== null || lkpdReviewMode) {
+        expEl.textContent = `💡 Pembahasan: ${item.explain}`;
+        expEl.classList.add('show');
+      } else {
+        expEl.classList.remove('show');
+      }
+
+      const optWrap = document.getElementById('lkpd-options');
+      optWrap.innerHTML = '';
+      const letters = ['A', 'B', 'C', 'D'];
+
+      item.opts.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'opt-btn';
+        if (lkpdReviewMode || selected !== null) {
+          if (i === item.ans) btn.classList.add('correct');
+          else if (selected === i) btn.classList.add('incorrect');
+        }
+        btn.innerHTML = `<span class="opt-key">${letters[i]}</span><span>${opt}</span>`;
+        btn.addEventListener('click', () => {
+          if (lkpdReviewMode || lkpdAnswers[lkpdIndex] !== null) return;
+          lkpdAnswers[lkpdIndex] = i;
+          if (i === item.ans) sfxCorrect();
+          else sfxWrong();
+          renderLKPD();
+        });
+        optWrap.appendChild(btn);
+      });
+
+      document.getElementById('lkpd-prev').disabled = lkpdIndex === 0;
+      document.getElementById('lkpd-next').disabled = lkpdIndex === lkpdQuestions.length - 1;
+    }
+
+    function showLKPDQuiz() {
+      document.getElementById('lkpd-quiz-area').style.display = 'flex';
+      document.getElementById('lkpd-footer').style.display = 'flex';
+      document.getElementById('lkpd-result').classList.remove('active');
+      renderLKPD();
+    }
+
+    function showLKPDResult() {
+      let correct = 0;
+      lkpdQuestions.forEach((item, idx) => {
+        if (lkpdAnswers[idx] === item.ans) correct++;
+      });
+      const score = correct * 10;
+      document.getElementById('lkpd-final-score').textContent = score;
+      const msg = score >= 80
+        ? 'Luar biasa! Kamu menguasai materi PMR dengan sangat baik!'
+        : score >= 60
+        ? 'Bagus! Ayo baca lagi Teori agar nilaimu semakin sempurna!'
+        : 'Tetap semangat! Pelajari kembali slide Teori lalu coba lagi ya!';
+      document.getElementById('lkpd-final-msg').textContent = msg;
+
+      document.getElementById('lkpd-quiz-area').style.display = 'none';
+      document.getElementById('lkpd-footer').style.display = 'none';
+      document.getElementById('lkpd-result').classList.add('active');
+      sfxFinish();
+    }
+
+    // ==================== RESET SEMUA ====================
+    function resetAll() {
+      sfxClick();
+      teoriIndex = 0;
+      renderTeori();
+      renderMatchGame();
+      lkpdIndex = 0;
+      lkpdAnswers = new Array(10).fill(null);
+      lkpdReviewMode = false;
+      showLKPDQuiz();
+    }
+
+    // ==================== INISIALISASI SPLASH & EVENT ====================
+    function startLoading() {
+      const bar = document.getElementById('loader-bar');
+      const pct = document.getElementById('loader-pct');
+      const status = document.getElementById('loader-status');
+      const btnStart = document.getElementById('btn-start');
+      let progress = 0;
+      const timer = setInterval(() => {
+        progress += Math.floor(Math.random() * 8) + 4;
+        if (progress >= 100) {
+          progress = 100;
+          clearInterval(timer);
+          status.textContent = 'Siap digunakan (100% Offline)';
+          btnStart.disabled = false;
+        }
+        bar.style.width = progress + '%';
+        pct.textContent = progress + '%';
+      }, 60);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      startLoading();
+      renderTeori();
+      renderMatchGame();
+      showLKPDQuiz();
+
+      // Tombol Mulai
+      document.getElementById('btn-start').addEventListener('click', () => {
+        sfxCorrect();
+        document.getElementById('splash-screen').classList.add('hidden');
+      });
+
+      // Header Actions
+      document.getElementById('btn-sound').addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
+        document.getElementById('sound-label').textContent = soundEnabled ? 'Suara' : 'Mute';
+        if (soundEnabled) sfxClick();
+      });
+
+      document.getElementById('btn-home').addEventListener('click', () => {
+        sfxClick();
+        document.getElementById('splash-screen').classList.remove('hidden');
+      });
+
+      document.getElementById('btn-reset').addEventListener('click', resetAll);
+
+      // Navigasi Tab
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          sfxTab();
+          document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+          document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+          btn.classList.add('active');
+          document.getElementById(btn.dataset.tab).classList.add('active');
+        });
+      });
+
+      // Teori Controls
+      document.getElementById('teori-prev').addEventListener('click', () => {
+        if (teoriIndex > 0) { sfxClick(); teoriIndex--; renderTeori(); }
+      });
+      document.getElementById('teori-next').addEventListener('click', () => {
+        if (teoriIndex < teoriSlides.length - 1) { sfxClick(); teoriIndex++; renderTeori(); }
+      });
+      document.getElementById('btn-go-teori').addEventListener('click', () => {
+        document.querySelector('.tab-btn[data-tab="tab-teori"]').click();
+      });
+
+      // Reset Simulasi Menjodohkan
+      document.getElementById('btn-reset-match').addEventListener('click', () => {
+        sfxClick();
+        renderMatchGame();
+      });
+
+      // LKPD Controls
+      document.getElementById('lkpd-prev').addEventListener('click', () => {
+        if (lkpdIndex > 0) { sfxClick(); lkpdIndex--; renderLKPD(); }
+      });
+      document.getElementById('lkpd-next').addEventListener('click', () => {
+        if (lkpdIndex < lkpdQuestions.length - 1) { sfxClick(); lkpdIndex++; renderLKPD(); }
+      });
+      document.getElementById('lkpd-check').addEventListener('click', showLKPDResult);
+      document.getElementById('btn-review-lkpd').addEventListener('click', () => {
+        sfxClick();
+        lkpdReviewMode = true;
+        lkpdIndex = 0;
+        showLKPDQuiz();
+      });
+      document.getElementById('btn-retry-lkpd').addEventListener('click', () => {
+        sfxClick();
+        lkpdReviewMode = false;
+        lkpdIndex = 0;
+        lkpdAnswers = new Array(10).fill(null);
+        showLKPDQuiz();
+      });
+    });
+  </script>
+</body>
+</html>
